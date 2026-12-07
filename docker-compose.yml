@@ -1,0 +1,108 @@
+# OpenPay:  ./scripts/setup.sh && docker compose up --build
+# setup.sh writes .env with freshly generated secrets; Compose refuses to start without them.
+#   Dashboard   http://localhost:3001   (demo@openpay.dev / demo12345)
+#   API + SDK   http://localhost:3000   (checkout.js at /v1/checkout.js)
+#   Demo store  http://localhost:4000
+name: openpay
+
+x-api-env: &api-env
+  NODE_ENV: production
+  DATABASE_URL: postgres://openpay:${POSTGRES_PASSWORD:?run scripts/setup.sh first to create .env with random secrets}@postgres:5432/openpay
+  REDIS_URL: redis://redis:6379
+  PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:3000}
+  DASHBOARD_URL: ${DASHBOARD_URL:-http://localhost:3001}
+  CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3001,http://localhost:4000}
+  MASTER_KEY: ${MASTER_KEY:?run scripts/setup.sh first to create .env with random secrets}
+  SESSION_SECRET: ${SESSION_SECRET:?run scripts/setup.sh first to create .env with random secrets}
+  BANK_SIM_SECRET: ${BANK_SIM_SECRET:?run scripts/setup.sh first to create .env with random secrets}
+  COOKIE_SECURE: ${COOKIE_SECURE:-false}
+  FEE_BPS: ${FEE_BPS:-200}
+  GST_BPS: ${GST_BPS:-1800}
+  SETTLEMENT_CRON: ${SETTLEMENT_CRON:-30 4 * * *}
+  # The demo store webhook lives on the private Docker network.
+  WEBHOOK_ALLOW_PRIVATE_IPS: ${WEBHOOK_ALLOW_PRIVATE_IPS:-true}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: openpay
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run scripts/setup.sh first to create .env with random secrets}
+      POSTGRES_DB: openpay
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U openpay -d openpay"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    # Valkey is the BSD-licensed, Linux Foundation fork of Redis (drop-in compatible).
+    image: valkey/valkey:8-alpine
+    command: ["valkey-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    build: &api-build { context: ., dockerfile: apps/api/Dockerfile }
+    image: openpay-api:local
+    environment: *api-env
+    ports: ["3000:3000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    restart: unless-stopped
+
+  worker:
+    build: *api-build
+    image: openpay-api:local
+    command: ["node", "dist/worker.js"]
+    environment: *api-env
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+
+  # One-shot: demo merchant + test key + webhook + 40 sample payments. Idempotent.
+  seed:
+    build: *api-build
+    image: openpay-api:local
+    command: ["node", "dist/scripts/seed.js", "--payments", "40", "--out", "/shared/demo-keys.json"]
+    environment:
+      <<: *api-env
+      DEMO_WEBHOOK_URL: http://demo-store:4000/webhooks
+    volumes: [shared:/shared]
+    depends_on:
+      api: { condition: service_healthy }
+    restart: "no"
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: apps/dashboard/Dockerfile
+      args: { API_INTERNAL_URL: http://api:3000 }
+    ports: ["3001:3001"]
+    depends_on: [api]
+    restart: unless-stopped
+
+  demo-store:
+    build: { context: ., dockerfile: apps/demo-store/Dockerfile }
+    environment:
+      OPENPAY_API_URL: http://api:3000
+      OPENPAY_PUBLIC_URL: ${PUBLIC_API_URL:-http://localhost:3000}
+      OPENPAY_KEYS_FILE: /shared/demo-keys.json
+    volumes: [shared:/shared:ro]
+    ports: ["4000:4000"]
+    depends_on:
+      seed: { condition: service_completed_successfully }
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:
+  shared:
