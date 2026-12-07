@@ -4,6 +4,8 @@ An open-source payment gateway and financial-infrastructure platform. It include
 
 **100% free and open-source.** It uses Node.js, TypeScript, Fastify, PostgreSQL, Valkey (Redis), BullMQ, Next.js, Tailwind, Radix and Recharts. There are no SaaS dependencies, no API keys to buy and no telemetry.
 
+> 🚧 **Early stage, work in progress.** OpenPay is in its initial build phase. The core flows (checkout, bank simulators, refunds, ledger, webhooks, settlements) run end to end and are covered by tests, but expect features, APIs and the database schema to change. Not production-ready.
+
 ![Merchant dashboard](docs/dashboard.jpg)
 
 > ⚠️ **No real money moves.** Real banking rails need RBI authorisation and PCI-DSS certification. OpenPay routes every payment, in test mode *and* live mode, through a built-in **bank-network simulator**. Use it to learn, prototype, run hackathons or build on top of. Don't point real cards at it.

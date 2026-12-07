@@ -1,11 +1,18 @@
 {
   "name": "openpay",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Open-source payment gateway & financial infrastructure: double-entry ledger, checkout SDK, bank simulators, merchant dashboard.",
   "license": "MIT",
-  "workspaces": ["apps/checkout-sdk", "apps/api", "apps/dashboard", "apps/demo-store"],
-  "engines": { "node": ">=22" },
+  "workspaces": [
+    "apps/checkout-sdk",
+    "apps/api",
+    "apps/dashboard",
+    "apps/demo-store"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "npm run build -w @openpay/checkout-sdk && npm run build -w @openpay/api && npm run build -w @openpay/dashboard",
     "typecheck": "npm run typecheck --workspaces --if-present",
