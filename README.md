@@ -19,11 +19,15 @@ docker compose up --build
 
 `setup.sh` creates `.env` with freshly generated random secrets: `MASTER_KEY`, `SESSION_SECRET`, `BANK_SIM_SECRET` and `POSTGRES_PASSWORD`. Compose refuses to start without them, and the API refuses placeholder or short secrets in production, so no default secret ships in this repo.
 
-| What | URL | Notes |
+Everything then runs on your own machine:
+
+| Service | Port | Notes |
 |---|---|---|
-| Merchant dashboard | http://localhost:3001 | sign in as `demo@openpay.dev` / `demo12345` |
-| API + `checkout.js` | http://localhost:3000 | SDK at `/v1/checkout.js` |
-| Demo merchant store | http://localhost:4000 | a full reference integration |
+| Merchant dashboard | `3001` | sign in as `demo@openpay.dev` / `demo12345` |
+| API + `checkout.js` | `3000` | the SDK is served at `/v1/checkout.js` |
+| Demo merchant store | `4000` | a full reference integration |
+
+To serve it on your own domain, set `PUBLIC_API_URL`, `DASHBOARD_URL` and `CORS_ORIGINS` in `.env` and put any reverse proxy in front. The examples below use `https://pay.example.com` as the API address; swap in yours.
 
 The `seed` job creates the demo merchant, a test API key, a webhook pointing at the demo store and 40 sample payments. It is idempotent.
 
@@ -100,14 +104,14 @@ The tests check this invariant: `Nodal Escrow = Σ Unsettled + Fee Revenue + GST
 
 ```bash
 # 1. Server: create an order
-curl -u op_test_KEY:SECRET http://localhost:3000/v1/orders \
+curl -u op_test_KEY:SECRET https://pay.example.com/v1/orders \
   -H 'Content-Type: application/json' -H "Idempotency-Key: $(uuidgen)" \
   -d '{"amount": 50000, "currency": "INR", "receipt": "rcpt_1"}'
 ```
 
 ```html
 <!-- 2. Browser: open checkout -->
-<script src="http://localhost:3000/v1/checkout.js"></script>
+<script src="https://pay.example.com/v1/checkout.js"></script>
 <script>
   const op = new OpenPay({
     key: "op_test_xxxxxxxx",
