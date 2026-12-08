@@ -186,18 +186,18 @@ See `.env.example`. Secrets come from `scripts/setup.sh`. It never overwrites an
 
 ## Regulatory scope
 
-OpenPay is software that simulates a payment gateway. Running and publishing it needs no licence, because no real money moves.
+OpenPay is software that simulates a payment gateway. Running and publishing it needs no license, because no real money moves.
 
 Its money model copies a **payment aggregator (PA)**: customers' payments land in a nodal/escrow account, a fee is taken, and the rest is settled to merchants on T+1 (see the [chart of accounts](#chart-of-accounts)). Doing that with real money in India means:
 
 - **RBI authorisation as a Payment Aggregator** under the Payment and Settlement Systems Act, 2007 and the RBI Master Direction on Regulation of Payment Aggregators (September 2025, as amended), including its net-worth, escrow-account, governance and merchant due-diligence rules.
 - **PCI-DSS compliance** for any system that receives card numbers, with a vault or tokenizer and HSM-backed keys.
 
-Plugging a licensed acquirer's API into the simulator's place does **not** remove the licence requirement if funds still pass through an account you control and you settle them to merchants. That is still aggregation.
+Plugging a licensed acquirer's API into the simulator's place does **not** remove the license requirement if funds still pass through an account you control and you settle them to merchants. That is still aggregation.
 
-### The licence-free path: orchestration
+### The license-free path: orchestration
 
-To run OpenPay with real payments without a PA licence, change the money flow rather than the rails:
+To run OpenPay with real payments without a PA license, change the money flow rather than the rails:
 
 | | Gateway / aggregator (today's model) | Orchestration layer |
 |---|---|---|
@@ -213,7 +213,7 @@ This section describes the rules as I understand them and is not legal advice. C
 
 ## Going further
 
-- **Real money:** see [Regulatory scope](#regulatory-scope). In short, build PA adapters and reconciliation so funds never touch OpenPay, or obtain the licences above.
+- **Real money:** see [Regulatory scope](#regulatory-scope). In short, build PA adapters and reconciliation so funds never touch OpenPay, or obtain the licenses above.
 - Ideas: multi-currency settlement, disputes and chargebacks, auto-refund of uncaptured authorizations, team members and RBAC, OpenAPI spec generation.
 
 MIT licensed.
