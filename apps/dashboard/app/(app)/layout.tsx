@@ -125,7 +125,7 @@ function Shell({ children }: { children: React.ReactNode }) {
                       mode === m ? (m === "test" ? "bg-amber-400 text-amber-950" : "bg-emerald-600 text-white") : "text-muted-foreground",
                     )}
                   >
-                    {m}
+                    {m === "live" ? "Live (simulated)" : "Test"}
                   </button>
                 ))}
               </div>
@@ -137,7 +137,7 @@ function Shell({ children }: { children: React.ReactNode }) {
             </div>
           ) : (
             <div className="border-b border-emerald-200 bg-emerald-50 px-4 py-1.5 text-center text-xs font-medium text-emerald-900 md:px-8">
-              Live mode: isolated <code>op_live_</code> keys and data. Payments still settle through the simulator until you connect a licensed acquirer.
+              Live mode is simulated: isolated <code>op_live_</code> keys and data, but every payment still goes through the bank simulator. No real money moves.
             </div>
           )}
           <main className="mx-auto w-full max-w-7xl flex-1 p-4 md:p-8">{children}</main>
