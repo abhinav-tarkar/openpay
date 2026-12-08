@@ -100,7 +100,7 @@ export async function checkoutRoutes(app: FastifyInstance) {
           : `<button id="pay" class="btn btn-primary">Pay ${amount}</button><div id="msg"></div>`;
     return page(
       `Pay ${link.merchant_name}`,
-      `${link.mode === "test" ? `<div class="sim-banner">TEST MODE · use test cards / simulator · No real money moves</div>` : ""}
+      `<div class="sim-banner">${link.mode === "test" ? "TEST MODE · use test cards / simulator" : "SIMULATED PAYMENT · do not enter real card details"} · No real money moves</div>
 <div class="wrap"><div class="card">
   <div class="muted">Payment request from</div>
   <h1>${esc(link.merchant_name)}</h1>

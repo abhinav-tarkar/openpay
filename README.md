@@ -8,7 +8,7 @@ An open-source payment gateway and financial-infrastructure platform. It include
 
 ![Merchant dashboard](docs/dashboard.jpg)
 
-> ⚠️ **No real money moves.** Real banking rails need RBI authorisation and PCI-DSS certification. OpenPay routes every payment, in test mode *and* live mode, through a built-in **bank-network simulator**. Use it to learn, prototype, run hackathons or build on top of. Don't point real cards at it.
+> ⚠️ **No real money moves.** OpenPay routes every payment, in test mode *and* live mode, through a built-in **bank-network simulator**, and its checkout says so. Use it to learn, prototype, run hackathons or build on top of. Don't point real cards at it. See [Regulatory scope](#regulatory-scope) for what running it with real money would take.
 
 ---
 
@@ -184,9 +184,36 @@ The e2e suite covers the following against real Postgres and Redis:
 
 See `.env.example`. Secrets come from `scripts/setup.sh`. It never overwrites an existing `.env`, because changing `MASTER_KEY` later makes stored API-key and webhook secrets unreadable. Set `COOKIE_SECURE=true` when serving over HTTPS.
 
+## Regulatory scope
+
+OpenPay is software that simulates a payment gateway. Running and publishing it needs no licence, because no real money moves.
+
+Its money model copies a **payment aggregator (PA)**: customers' payments land in a nodal/escrow account, a fee is taken, and the rest is settled to merchants on T+1 (see the [chart of accounts](#chart-of-accounts)). Doing that with real money in India means:
+
+- **RBI authorisation as a Payment Aggregator** under the Payment and Settlement Systems Act, 2007 and the RBI Master Direction on Regulation of Payment Aggregators (September 2025, as amended), including its net-worth, escrow-account, governance and merchant due-diligence rules.
+- **PCI-DSS compliance** for any system that receives card numbers, with a vault or tokenizer and HSM-backed keys.
+
+Plugging a licensed acquirer's API into the simulator's place does **not** remove the licence requirement if funds still pass through an account you control and you settle them to merchants. That is still aggregation.
+
+### The licence-free path: orchestration
+
+To run OpenPay with real payments without a PA licence, change the money flow rather than the rails:
+
+| | Gateway / aggregator (today's model) | Orchestration layer |
+|---|---|---|
+| Who collects the money | OpenPay's escrow account | The merchant's own account with a licensed PA (Razorpay, Cashfree, PayU, …) |
+| Who settles to the merchant | OpenPay | The licensed PA, directly |
+| What OpenPay does | Everything | Checkout, routing, idempotency, webhooks, dashboard, reconciliation |
+| RBI authorisation | Needed | Not needed for OpenPay; the PA holds it |
+| Card data | OpenPay in PCI-DSS scope | Handled by the PA's hosted fields or tokens |
+
+In that model `apps/api/src/sim/*` becomes a set of adapters to each merchant's own PA account, and `settlements.ts` turns from paying out into **reconciling** the PA's settlement reports against the ledger.
+
+This section describes the rules as I understand them and is not legal advice. Check the current RBI directions, and take legal advice, before handling real funds.
+
 ## Going further
 
-- **Real money:** replace `apps/api/src/sim/*` and `/v1/gateway/callback` with a licensed acquirer's or payment aggregator's APIs. Card data must then move into a PCI-DSS-scoped vault or tokenizer.
+- **Real money:** see [Regulatory scope](#regulatory-scope). In short, build PA adapters and reconciliation so funds never touch OpenPay, or obtain the licences above.
 - Ideas: multi-currency settlement, disputes and chargebacks, auto-refund of uncaptured authorizations, team members and RBAC, OpenAPI spec generation.
 
 MIT licensed.

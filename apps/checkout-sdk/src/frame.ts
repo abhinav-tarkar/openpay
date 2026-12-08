@@ -107,7 +107,7 @@ function shell(body: string) {
   const name = P.name || prefs?.merchant.name || "Checkout";
   root.innerHTML = `
   <div class="hd">
-    <div class="m">${esc(name)}${prefs?.mode === "test" ? '<span class="tm">TEST MODE</span>' : ""}</div>
+    <div class="m">${esc(name)}<span class="tm">${prefs?.mode === "test" ? "TEST MODE" : "SIMULATED"}</span></div>
     ${P.description ? `<div class="d">${esc(P.description)}</div>` : ""}
     <div class="a">${esc(prefs?.order.formatted ?? "")}</div>
     <button class="x" id="close" aria-label="Close">✕</button>
