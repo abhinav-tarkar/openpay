@@ -1,6 +1,6 @@
 # OpenPay
 
-An open-source payment gateway and financial-infrastructure platform. It includes a double-entry ledger, a drop-in `checkout.js`, UPI, card 3-D Secure and NetBanking simulators, signed webhooks, settlements and a merchant dashboard.
+An open-source payment gateway and financial-infrastructure platform that runs on **simulated bank rails**: the software is real and works end to end, but no real bank, card network or UPI is connected, so no real money moves. It includes a double-entry ledger, a drop-in `checkout.js`, UPI, card 3-D Secure and NetBanking simulators, signed webhooks, settlements and a merchant dashboard.
 
 **100% free and open-source.** It uses Node.js, TypeScript, Fastify, PostgreSQL, Valkey (Redis), BullMQ, Next.js, Tailwind, Radix and Recharts. There are no SaaS dependencies, no API keys to buy and no telemetry.
 
@@ -9,6 +9,19 @@ An open-source payment gateway and financial-infrastructure platform. It include
 ![Merchant dashboard](docs/dashboard.jpg)
 
 > ⚠️ **No real money moves.** OpenPay routes every payment, in test mode *and* live mode, through a built-in **bank-network simulator**, and its checkout says so. Use it to learn, prototype, run hackathons or build on top of. Don't point real cards at it. See [Regulatory scope](#regulatory-scope) for what running it with real money would take.
+
+## What's real and what's simulated
+
+| Real, working software | Simulated |
+|---|---|
+| The API that merchant sites call, and the drop-in `checkout.js` | The banks, card networks (Visa, MasterCard, RuPay) and UPI (NPCI) that a real gateway connects to |
+| Orders, payments, refunds and settlements stored in PostgreSQL | The customer's UPI app, the card issuer's 3-D Secure page and NetBanking logins: built-in simulator pages with fictional banks |
+| The double-entry ledger, with database rules that refuse unbalanced or edited entries | Approvals and declines, which the simulator decides from the test card, PIN or button the customer uses |
+| Signed webhooks with retries, idempotency keys, the payment state machine and rate limits | Settlements: they are ledger entries with a generated reference number, not bank transfers |
+| The merchant dashboard, API keys, payment links and CSV/JSON statements | "Live" mode: separate keys and data, but the same simulator as test mode |
+| 16 end-to-end tests against real PostgreSQL and Redis | Any money: no rupee leaves or reaches a real account |
+
+In short, it's a working gateway with no connection to the banking system. Connecting one needs the RBI authorisation and PCI-DSS certification described in [Regulatory scope](#regulatory-scope).
 
 ---
 
