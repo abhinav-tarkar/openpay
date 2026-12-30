@@ -38,13 +38,14 @@ export default function Overview() {
         <Kpi
           label="Success rate"
           value={data ? (data.success_rate == null ? "—" : `${data.success_rate}%`) : null}
-          sub={data ? `${data.failed} failed · ${data.pending} pending` : ""}
+          sub={data ? `${data.failed} failed, ${data.pending} pending` : ""}
         />
         <Kpi label="Fees + GST" value={data ? money(data.fees) : null} sub={data ? `Refunded ${money(data.refunded)}` : ""} />
         <Kpi
+          total
           label="Unsettled balance"
           value={data ? money(data.unsettled_balance) : null}
-          sub={data ? <Link className="text-primary hover:underline" href="/settlements">Settled to date {money(data.settled_total)} →</Link> : ""}
+          sub={data ? <Link className="text-primary hover:underline" href="/settlements">Settled to date {money(data.settled_total)}</Link> : ""}
         />
       </div>
 
@@ -52,7 +53,7 @@ export default function Overview() {
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle>Gross payment volume per day</CardTitle>
-            <CardDescription>Captured, incl. later-refunded payments · IST days</CardDescription>
+            <CardDescription>Captured, incl. later-refunded payments, by IST day</CardDescription>
           </CardHeader>
           <CardContent className="h-72">
             {isLoading || !data ? (
@@ -85,12 +86,12 @@ export default function Overview() {
   );
 }
 
-function Kpi({ label, value, sub }: { label: string; value: string | null; sub: React.ReactNode }) {
+function Kpi({ label, value, sub, total }: { total?: boolean; label: string; value: string | null; sub: React.ReactNode }) {
   return (
     <Card>
       <CardContent className="p-5">
         <div className="text-xs font-medium text-muted-foreground">{label}</div>
-        {value === null ? <div className="mt-2 h-8 w-32 animate-pulse rounded bg-muted" /> : <div className="tabular mt-1.5 text-2xl font-semibold tracking-tight">{value}</div>}
+        {value === null ? <div className="mt-2 h-8 w-32 animate-pulse rounded bg-muted" /> : <div className={`tabular mt-1.5 text-2xl font-semibold tracking-tight ${total ? "total" : ""}`}>{value}</div>}
         <div className="mt-1 text-xs text-muted-foreground">{sub}</div>
       </CardContent>
     </Card>
@@ -104,7 +105,7 @@ function GpvChart({ series }: { series: { day: string; gpv: number; successful: 
       <AreaChart data={series} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
         <defs>
           <linearGradient id="gpvFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--series-1)" stopOpacity={0.22} />
+            <stop offset="0%" stopColor="var(--series-1)" stopOpacity={0.14} />
             <stop offset="100%" stopColor="var(--series-1)" stopOpacity={0} />
           </linearGradient>
         </defs>
@@ -150,8 +151,8 @@ function MethodBars({ rows }: { rows: { method: string; count: number; volume: n
                 {money(r.volume)} · {Math.round((r.volume / total) * 100)}%
               </span>
             </div>
-            <div className="h-2 rounded-full bg-muted">
-              <div className="h-2 rounded-full" style={{ width: `${(r.volume / max) * 100}%`, background: METHOD_COLOR[r.method], minWidth: r.volume ? 4 : 0 }} />
+            <div className="h-2 bg-muted">
+              <div className="h-2" style={{ width: `${(r.volume / max) * 100}%`, background: METHOD_COLOR[r.method], minWidth: r.volume ? 4 : 0 }} />
             </div>
             <div className="tabular mt-1 text-xs text-muted-foreground">
               {r.count} captured · {attempts ? Math.round((r.count / attempts) * 100) : 0}% success

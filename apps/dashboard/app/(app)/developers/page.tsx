@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input, Label, Select } from "@/components/ui/input";
 import { Modal, Sheet } from "@/components/ui/sheet";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
-import { CopyButton, Empty, ErrorNote, Mono, PageHeader, Pager, Row, StatusBadge } from "@/components/common";
+import { CopyButton, Empty, ErrorNote, Mono, PageHeader, Pager, Row, StatusBadge, useFlash } from "@/components/common";
 import { useApi, useMode, useMutate } from "@/lib/api";
 import { useMe } from "@/lib/me";
 import { dateTime, timeAgo } from "@/lib/format";
@@ -167,6 +167,8 @@ function DeliveryLogs() {
   const { data, mutate } = useApi(`/dashboard/webhook-deliveries?count=20&skip=${skip}${status ? `&status=${status}` : ""}`, { refreshInterval: 5000 });
   const { data: detail, mutate: mutateDetail } = useApi(selected ? `/dashboard/webhook-deliveries/${selected}` : null, { refreshInterval: 3000 });
   const call = useMutate();
+  const result = (d: any) => `${d.id}:${d.status}:${d.attempts}`;
+  const isNew = useFlash<any>(data?.items, result, `${skip}|${status}`);
 
   async function retry(id: string) {
     await call(`/dashboard/webhook-deliveries/${id}/retry`);
@@ -194,7 +196,7 @@ function DeliveryLogs() {
           <THead><TR><TH>Event</TH><TH>Status</TH><TH>Attempts</TH><TH>Last response</TH><TH>Endpoint</TH><TH>When</TH><TH /></TR></THead>
           <TBody>
             {data.items.map((d: any) => (
-              <TR key={d.id} className="cursor-pointer hover:bg-muted/50" onClick={() => setSelected(d.id)}>
+              <TR key={isNew(d) ? result(d) : d.id} className={`cursor-pointer hover:bg-muted/50 ${isNew(d) ? "flash" : ""}`} onClick={() => setSelected(d.id)}>
                 <TD><Mono>{d.event}</Mono></TD>
                 <TD><StatusBadge status={d.status} /></TD>
                 <TD className="tabular">{d.attempts}</TD>
@@ -222,7 +224,7 @@ function DeliveryLogs() {
             </div>
             <Button variant="outline" onClick={() => retry(detail.id)}><RefreshCw />Retry now</Button>
             <div>
-              <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Attempts</h4>
+              <h4 className="mb-2 text-xs font-semibold text-muted-foreground">Attempts</h4>
               {detail.attempts_log.length === 0 ? <p className="text-sm text-muted-foreground">Queued…</p> : (
                 <div className="space-y-2">
                   {detail.attempts_log.map((a: any) => (
@@ -240,7 +242,7 @@ function DeliveryLogs() {
               )}
             </div>
             <div>
-              <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Payload</h4>
+              <h4 className="mb-2 text-xs font-semibold text-muted-foreground">Payload</h4>
               <pre className="max-h-96 overflow-auto rounded-md bg-slate-950 p-3 font-mono text-xs text-slate-100">{JSON.stringify(detail.payload, null, 2)}</pre>
             </div>
           </div>

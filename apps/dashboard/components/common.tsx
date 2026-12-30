@@ -22,13 +22,71 @@ const STATUS: Record<string, { tone: Tone; icon: React.ReactNode; label?: string
   revoked: { tone: "neutral", icon: <CircleX className="size-3" /> },
 };
 
+/**
+ * Where a payment stands on the only path the API and the database allow:
+ * created, authorized, captured, then refunded in part or in full. A failure ends it at the first step.
+ */
+export function StatePath({ status, visited }: { status: string; visited: string[] }) {
+  const seen = new Set([...visited, status]);
+  const steps = seen.has("failed")
+    ? ["created", "failed"]
+    : seen.has("partially_refunded")
+      ? ["created", "authorized", "captured", "partially_refunded", "refunded"]
+      : ["created", "authorized", "captured", "refunded"];
+  const at = steps.indexOf(status);
+  return (
+    <ol className="flex flex-wrap items-center gap-y-2" aria-label="Payment states">
+      {steps.map((s, i) => {
+        const done = i <= at;
+        const bad = s === "failed";
+        return (
+          <li key={`${s}-${done}`} className="flex items-center" aria-current={i === at ? "step" : undefined}>
+            {i > 0 && (
+              <span className="h-0.5 w-5 bg-border" aria-hidden="true">
+                {done && <span className={`reach block h-full ${bad ? "bg-red-700" : "bg-primary"}`} style={{ "--i": i } as React.CSSProperties} />}
+              </span>
+            )}
+            <span className={`rounded-sm border px-2 py-1 text-xs font-medium ${i === at ? (bad ? "border-red-700 bg-red-700 text-white" : "border-primary bg-primary text-white") : done ? "border-primary text-primary" : "border-dashed text-muted-foreground"}`}>
+              {(STATUS[s]?.label ?? s).replace(/^./, (c) => c.toUpperCase())}
+              <span className="sr-only">{i === at ? ", current" : done ? ", done" : ", not reached"}</span>
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/**
+ * Lights a row once when its state is new. The key is the event plus its result, so polling the same
+ * delivery again never lights it twice, and nothing lights on the first load.
+ */
+export function useFlash<T>(rows: T[] | undefined, key: (row: T) => string, scope: string) {
+  const seen = React.useRef<{ scope: string; keys: Set<string> } | null>(null);
+  const [fresh, setFresh] = React.useState<Set<string>>(new Set());
+  React.useEffect(() => {
+    if (!rows) return;
+    const keys = rows.map(key);
+    if (seen.current?.scope !== scope) {
+      seen.current = { scope, keys: new Set(keys) };
+      setFresh(new Set());
+      return;
+    }
+    const added = keys.filter((k) => !seen.current!.keys.has(k));
+    if (!added.length) return;
+    added.forEach((k) => seen.current!.keys.add(k));
+    setFresh(new Set(added));
+  }, [rows, scope]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (row: T) => fresh.has(key(row));
+}
+
 /** Status is always icon + label, never color alone. */
 export function StatusBadge({ status }: { status: string }) {
   const s = STATUS[status] ?? { tone: "neutral" as Tone, icon: null };
   return (
     <Badge tone={s.tone}>
       {s.icon}
-      {s.label ?? status}
+      {(s.label ?? status).replace(/^./, (c) => c.toUpperCase())}
     </Badge>
   );
 }
@@ -37,7 +95,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
         {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

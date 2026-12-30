@@ -28,10 +28,10 @@ export function AuthForm({ kind }: { kind: "login" | "signup" }) {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-blue-50 to-background p-4">
+    <div className="flex min-h-screen items-center justify-center bg-[#0d2620] p-4">
       <Card className="w-full max-w-sm">
         <CardHeader className="p-6 pb-4">
-          <div className="mb-3 flex items-center gap-2 font-semibold"><span className="grid size-7 place-items-center rounded-md bg-primary text-white">◎</span>OpenPay</div>
+          <div className="mb-3 flex items-center gap-2 font-semibold"><svg viewBox="0 0 24 24" className="size-7" aria-hidden="true"><path fill="#10b981" d="M0 0h24v24H0z" /><path d="M6 6h12M6 11h7M6 16h12M6 19h12" stroke="#06281e" strokeWidth="2" fill="none" /></svg>OpenPay</div>
           <CardTitle className="text-lg">{kind === "login" ? "Sign in to your dashboard" : "Create a merchant account"}</CardTitle>
           <CardDescription>{kind === "login" ? "Welcome back." : "You'll start in test mode with a simulated bank network."}</CardDescription>
         </CardHeader>

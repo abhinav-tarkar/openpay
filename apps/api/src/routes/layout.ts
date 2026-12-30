@@ -19,9 +19,9 @@ export function page(title: string, body: string, opts: { bodyClass?: string; he
   .amount{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:8px 0}
   label{display:block;font-size:12px;font-weight:600;color:#475569;margin:14px 0 6px}
   input{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;outline:none}
-  input:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+  input:focus{border-color:#047857;box-shadow:0 0 0 3px rgba(4,120,87,.18)}
   .btn{display:block;width:100%;border:0;border-radius:10px;padding:12px 14px;font-size:15px;font-weight:600;cursor:pointer;margin-top:10px}
-  .btn-primary{background:#2563eb;color:#fff} .btn-primary:hover{background:#1d4ed8}
+  .btn-primary{background:#047857;color:#fff} .btn-primary:hover{background:#065f46}
   .btn-danger{background:#fee2e2;color:#991b1b} .btn-ghost{background:#f1f5f9;color:#334155}
   .row{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:6px 0;border-bottom:1px dashed #e2e8f0}
   .row:last-child{border-bottom:0}
