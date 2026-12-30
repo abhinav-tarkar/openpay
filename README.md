@@ -1,10 +1,12 @@
 # OpenPay
 
+> **Archived.** This project is finished and no longer developed or updated for security. The code stays here to read and reuse. It never handled real money. My current work is at [abhinav-tarkar.github.io](https://abhinav-tarkar.github.io/).
+
 An open-source payment gateway and financial-infrastructure platform that runs on **simulated bank rails**: the software is real and works end to end, but no real bank, card network or UPI is connected, so no real money moves. It includes a double-entry ledger, a drop-in `checkout.js`, UPI, card 3-D Secure and NetBanking simulators, signed webhooks, settlements and a merchant dashboard.
 
 **100% free and open-source.** It uses Node.js, TypeScript, Fastify, PostgreSQL, Valkey (Redis), BullMQ, Next.js, Tailwind, Radix and Recharts. There are no SaaS dependencies, no API keys to buy and no telemetry.
 
-> 🚧 **Early stage, work in progress.** OpenPay is in its initial build phase. The core flows (checkout, bank simulators, refunds, ledger, webhooks, settlements) run end to end and are covered by tests, but expect features, APIs and the database schema to change. Not production-ready.
+> **Early stage.** OpenPay stopped at its first build. The core flows (checkout, bank simulators, refunds, ledger, webhooks, settlements) run end to end and are covered by tests, but expect features, APIs and the database schema to change. Not production-ready.
 
 ![Merchant dashboard](docs/dashboard.jpg)
 
