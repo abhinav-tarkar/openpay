@@ -22,6 +22,7 @@
     "dev:sdk": "npm run dev -w @openpay/checkout-sdk",
     "dev:store": "npm start -w @openpay/demo-store",
     "seed": "npm run seed -w @openpay/api",
+    "test:unit": "npm run test:unit -w @openpay/api",
     "test:e2e": "npm run test:e2e -w @openpay/api"
   }
 }

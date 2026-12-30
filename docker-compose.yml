@@ -1,6 +1,6 @@
 # OpenPay:  ./scripts/setup.sh && docker compose up --build
 # setup.sh writes .env with freshly generated secrets; Compose refuses to start without them.
-#   Dashboard   http://localhost:3001   (demo@openpay.dev / demo12345)
+#   Dashboard   http://localhost:3001   (demo@openpay.dev / demo12345, on a local copy only)
 #   API + SDK   http://localhost:3000   (checkout.js at /v1/checkout.js)
 #   Demo store  http://localhost:4000
 name: openpay
@@ -53,7 +53,7 @@ services:
     build: &api-build { context: ., dockerfile: apps/api/Dockerfile }
     image: openpay-api:local
     environment: *api-env
-    ports: ["3000:3000"]
+    ports: ["${OPENPAY_BIND:-127.0.0.1}:3000:3000"]
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
@@ -76,6 +76,7 @@ services:
     environment:
       <<: *api-env
       DEMO_WEBHOOK_URL: http://demo-store:4000/webhooks
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
     volumes: [shared:/shared]
     depends_on:
       api: { condition: service_healthy }
@@ -86,7 +87,7 @@ services:
       context: .
       dockerfile: apps/dashboard/Dockerfile
       args: { API_INTERNAL_URL: http://api:3000 }
-    ports: ["3001:3001"]
+    ports: ["${OPENPAY_BIND:-127.0.0.1}:3001:3001"]
     depends_on: [api]
     restart: unless-stopped
 
@@ -97,7 +98,7 @@ services:
       OPENPAY_PUBLIC_URL: ${PUBLIC_API_URL:-http://localhost:3000}
       OPENPAY_KEYS_FILE: /shared/demo-keys.json
     volumes: [shared:/shared:ro]
-    ports: ["4000:4000"]
+    ports: ["${OPENPAY_BIND:-127.0.0.1}:4000:4000"]
     depends_on:
       seed: { condition: service_completed_successfully }
     restart: unless-stopped

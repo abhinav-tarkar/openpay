@@ -9,6 +9,8 @@ import { dirname } from "node:path";
 import { migrate } from "../db/migrate.js";
 import { one, pool } from "../db/pool.js";
 import { decrypt, encrypt, hashPassword, newId, randomDigits, randomId, sha256 } from "../lib/crypto.js";
+import { config } from "../config.js";
+import { DEMO_EMAIL, demoPassword, isLocalInstall } from "../lib/demo.js";
 import { redis } from "../lib/redis.js";
 import { applyBankResult, createCheckoutPayment, createOrder, refundPayment } from "../services/payments.js";
 
@@ -17,8 +19,9 @@ const arg = (name: string) => {
   return i >= 0 ? process.argv[i + 1] : undefined;
 };
 
-const EMAIL = process.env.DEMO_EMAIL ?? "demo@openpay.dev";
-const PASSWORD = process.env.DEMO_PASSWORD ?? "demo12345";
+const EMAIL = process.env.DEMO_EMAIL || DEMO_EMAIL;
+const LOCAL = isLocalInstall(config.publicUrl, config.dashboardUrl);
+const PASSWORD = demoPassword(process.env.DEMO_PASSWORD, LOCAL);
 const WEBHOOK_URL = process.env.DEMO_WEBHOOK_URL ?? "http://localhost:4000/webhooks";
 
 async function main() {
@@ -32,6 +35,8 @@ async function main() {
     );
   }
   const merchantId: string = m.id;
+  // Seeded earlier with another password: use the one that is set now.
+  if (process.env.DEMO_PASSWORD) await pool.query("UPDATE merchants SET password_hash = $2 WHERE id = $1", [merchantId, await hashPassword(PASSWORD)]);
 
   let key = await one(pool, "SELECT id, secret_enc FROM api_keys WHERE merchant_id = $1 AND mode = 'test' AND status = 'active' ORDER BY created_at LIMIT 1", [merchantId]);
   if (!key) {
