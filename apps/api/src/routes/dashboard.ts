@@ -1,3 +1,4 @@
+import { isBlockedDemoLogin, isLocalInstall } from "../lib/demo.js";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { config } from "../config.js";
@@ -43,7 +44,8 @@ export async function dashboardRoutes(app: FastifyInstance) {
   app.post("/dashboard/auth/login", { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } }, async (req, reply) => {
     const body = parse(z.object({ email: z.string(), password: z.string() }), req.body);
     const m = await one(pool, "SELECT id, name, email, password_hash FROM merchants WHERE email = $1", [body.email.toLowerCase()]);
-    if (!m || !(await verifyPassword(body.password, m.password_hash))) throw unauthorized("Incorrect email or password");
+    const blocked = isBlockedDemoLogin(body.password, isLocalInstall(config.publicUrl, config.dashboardUrl));
+    if (!m || !(await verifyPassword(body.password, m.password_hash)) || blocked) throw unauthorized("Incorrect email or password");
     await issueSession(reply, m.id);
     return { merchant: { id: m.id, name: m.name, email: m.email } };
   });

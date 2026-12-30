@@ -38,11 +38,13 @@ Everything then runs on your own machine:
 
 | Service | Port | Notes |
 |---|---|---|
-| Merchant dashboard | `3001` | sign in as `demo@openpay.dev` / `demo12345` |
+| Merchant dashboard | `3001` | sign in as `demo@openpay.dev` / `demo12345` (works on a local copy only) |
 | API + `checkout.js` | `3000` | the SDK is served at `/v1/checkout.js` |
 | Demo merchant store | `4000` | a full reference integration |
 
 To serve it on your own domain, set `PUBLIC_API_URL`, `DASHBOARD_URL` and `CORS_ORIGINS` in `.env` and put any reverse proxy in front. The examples below use `https://pay.example.com` as the API address; swap in yours.
+
+The ports answer only on your own machine; set `OPENPAY_BIND=0.0.0.0` to open them to your network. Once a public address is set, the demo password above stops working and the `seed` job asks for a private `DEMO_PASSWORD` of at least 12 characters.
 
 The `seed` job creates the demo merchant, a test API key, a webhook pointing at the demo store and 40 sample payments. It is idempotent.
 

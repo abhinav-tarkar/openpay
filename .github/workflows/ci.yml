@@ -38,7 +38,9 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      - run: npm audit --audit-level=moderate --omit=dev
       - run: npm run typecheck
+      - run: npm run test:unit
       - run: npm run build -w @openpay/checkout-sdk && npm run build -w @openpay/api
       - name: 16 end-to-end tests against the API, worker, PostgreSQL and Valkey
         run: |
