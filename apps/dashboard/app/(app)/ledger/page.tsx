@@ -22,7 +22,7 @@ export default function Ledger() {
     <>
       <PageHeader
         title="Ledger"
-        description="Double-entry, append-only journal. Balances are always derived from entries — never stored or edited."
+        description="Double-entry, append-only journal. Balances are always derived from entries, never stored or edited."
         actions={
           <>
             <Button variant="outline" onClick={() => downloadStatement("csv", mode).catch(setErr)}><Download />CSV</Button>
@@ -38,9 +38,9 @@ export default function Ledger() {
           accounts.map((a: any) => (
             <Card key={a.account_id}>
               <CardContent className="p-5">
-                <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><Scale className="size-3.5" />{a.name} · {a.currency.trim()}</div>
-                <div className="tabular mt-1.5 text-2xl font-semibold">{money(a.balance, a.currency.trim())}</div>
-                <div className="tabular mt-1 text-xs text-muted-foreground">Σ credits {money(a.total_credits)} − Σ debits {money(a.total_debits)} ({a.type})</div>
+                <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><Scale className="size-3.5" />{a.name}, {a.currency.trim()}</div>
+                <div className="tabular total mt-1.5 text-2xl font-semibold">{money(a.balance, a.currency.trim())}</div>
+                <div className="tabular mt-2 text-xs text-muted-foreground">Σ credits {money(a.total_credits)} − Σ debits {money(a.total_debits)} ({a.type})</div>
               </CardContent>
             </Card>
           ))
@@ -49,7 +49,7 @@ export default function Ledger() {
 
       <div className="mt-6 mb-3 flex gap-1 rounded-lg bg-muted p-1 text-sm font-medium w-fit">
         {(["statement", "journal"] as const).map((t) => (
-          <button key={t} onClick={() => setTab(t)} className={`rounded-md px-3 py-1.5 capitalize ${tab === t ? "bg-card shadow-sm" : "text-muted-foreground"}`}>
+          <button key={t} onClick={() => setTab(t)} className={`rounded-md px-3 py-1.5 ${tab === t ? "bg-card shadow-sm" : "text-muted-foreground"}`}>
             {t === "statement" ? "Account statement" : "Journal (all legs)"}
           </button>
         ))}
@@ -58,9 +58,9 @@ export default function Ledger() {
       {tab === "statement" ? (
         <Card>
           <CardHeader>
-            <CardTitle>Unsettled Merchant Pool — statement</CardTitle>
+            <CardTitle>Unsettled Merchant Pool</CardTitle>
             <CardDescription>
-              Opening {money(statement?.opening_balance ?? 0)} · Closing <b className="tabular">{money(statement?.closing_balance ?? 0)}</b>
+              Opening {money(statement?.opening_balance ?? 0)}. Closing  <b className="tabular total">{money(statement?.closing_balance ?? 0)}</b>
             </CardDescription>
           </CardHeader>
           {!statement ? null : !statement.lines.length ? (

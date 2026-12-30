@@ -70,8 +70,8 @@ function Shell({ children }: { children: React.ReactNode }) {
             href={href}
             onClick={() => setOpen(false)}
             className={cn(
-              "flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-slate-300 transition-colors hover:bg-white/10 hover:text-white",
-              active && "bg-white/10 text-white",
+              "flex items-center gap-2.5 rounded-md px-3 py-2.5 text-sm font-medium text-emerald-50/80 transition-colors hover:bg-white/10 hover:text-white",
+              active && "bg-emerald-500 text-[#06281e] hover:bg-emerald-500 hover:text-[#06281e]",
             )}
           >
             <Icon className="size-4" />
@@ -85,12 +85,12 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <MeContext.Provider value={me}>
       <div className="flex min-h-screen">
-        <aside className="hidden w-60 shrink-0 flex-col bg-slate-900 md:flex">
+        <aside className="hidden w-60 shrink-0 flex-col bg-[#0d2620] md:flex">
           <div className="flex h-14 items-center gap-2 px-6 font-semibold text-white">
-            <span className="grid size-7 place-items-center rounded-md bg-primary">◎</span>OpenPay
+            <svg viewBox="0 0 24 24" className="size-7" aria-hidden="true"><path fill="#10b981" d="M0 0h24v24H0z" /><path d="M6 6h12M6 11h7M6 16h12M6 19h12" stroke="#06281e" strokeWidth="2" fill="none" /></svg>OpenPay
           </div>
           {nav}
-          <div className="mt-auto border-t border-white/10 p-4 text-xs text-slate-400">
+          <div className="mt-auto border-t border-white/10 p-4 text-xs text-emerald-50/70">
             <div className="truncate font-medium text-slate-200">{me?.name ?? "…"}</div>
             <div className="truncate">{me?.email}</div>
             <button onClick={logout} className="mt-3 inline-flex items-center gap-1.5 hover:text-white"><LogOut className="size-3.5" />Sign out</button>
@@ -100,20 +100,20 @@ function Shell({ children }: { children: React.ReactNode }) {
         {open && (
           <div className="fixed inset-0 z-40 md:hidden" onClick={() => setOpen(false)}>
             <div className="absolute inset-0 bg-slate-900/50" />
-            <aside className="absolute inset-y-0 left-0 w-64 bg-slate-900" onClick={(e) => e.stopPropagation()}>
+            <aside className="absolute inset-y-0 left-0 w-64 bg-[#0d2620]" onClick={(e) => e.stopPropagation()}>
               <div className="flex h-14 items-center px-6 font-semibold text-white">OpenPay</div>
               {nav}
-              <button onClick={logout} className="mx-6 mt-4 inline-flex items-center gap-1.5 text-xs text-slate-400"><LogOut className="size-3.5" />Sign out</button>
+              <button onClick={logout} className="mx-6 mt-4 inline-flex items-center gap-1.5 text-xs text-emerald-50/70"><LogOut className="size-3.5" />Sign out</button>
             </aside>
           </div>
         )}
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-card/90 px-4 backdrop-blur md:px-8">
+          <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-card px-4 md:px-8">
             <button className="rounded-md p-1.5 hover:bg-muted md:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu className="size-5" /></button>
             <div className="ml-auto flex items-center gap-3">
               <span className="hidden text-xs text-muted-foreground sm:inline">Mode</span>
-              <div role="radiogroup" aria-label="Data mode" className="flex rounded-full border bg-muted p-0.5 text-xs font-semibold">
+              <div role="radiogroup" aria-label="Data mode" className="flex rounded-md border bg-muted p-0.5 text-xs font-semibold">
                 {(["test", "live"] as const).map((m) => (
                   <button
                     key={m}
@@ -121,7 +121,7 @@ function Shell({ children }: { children: React.ReactNode }) {
                     aria-checked={mode === m}
                     onClick={() => setMode(m)}
                     className={cn(
-                      "rounded-full px-3 py-1 capitalize transition-colors",
+                      "rounded-sm px-3 py-1.5 capitalize transition-colors",
                       mode === m ? (m === "test" ? "bg-amber-400 text-amber-950" : "bg-emerald-600 text-white") : "text-muted-foreground",
                     )}
                   >

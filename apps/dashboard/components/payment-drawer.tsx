@@ -5,7 +5,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { CopyButton, ErrorNote, METHOD_LABEL, methodDetail, Mono, Row, StatusBadge } from "@/components/common";
+import { CopyButton, ErrorNote, METHOD_LABEL, methodDetail, Mono, Row, StatePath, StatusBadge } from "@/components/common";
 import { useApi, useMutate } from "@/lib/api";
 import { dateTime, money, parseMajorToMinor } from "@/lib/format";
 
@@ -26,12 +26,13 @@ export function PaymentDrawer({ id, onClose }: { id: string | null; onClose: () 
         <div className="space-y-3">{[0, 1, 2].map((i) => <div key={i} className="h-16 animate-pulse rounded-md bg-muted" />)}</div>
       ) : (
         <div className="space-y-7">
+          <StatePath status={p.status} visited={data.timeline.map((e: any) => e.to_status)} />
           <section>
             <SectionTitle>Details</SectionTitle>
             <Row label="Payment ID"><Mono>{p.id}</Mono> <CopyButton value={p.id} /></Row>
             <Row label="Order ID"><Mono>{p.order_id}</Mono></Row>
-            <Row label="Method">{METHOD_LABEL[p.method]} · {methodDetail(p)}</Row>
-            <Row label="Customer">{[p.email, p.contact].filter(Boolean).join(" · ") || "—"}</Row>
+            <Row label="Method">{METHOD_LABEL[p.method]}, {methodDetail(p)}</Row>
+            <Row label="Customer">{[p.email, p.contact].filter(Boolean).join(", ") || "—"}</Row>
             <Row label="RRN"><Mono>{p.acquirer_data.rrn ?? "—"}</Mono></Row>
             <Row label="Bank reference"><Mono>{p.acquirer_data.bank_transaction_id ?? "—"}</Mono></Row>
             <Row label="Created">{dateTime(p.created_at)}</Row>
@@ -44,7 +45,7 @@ export function PaymentDrawer({ id, onClose }: { id: string | null; onClose: () 
               <Row label="Payment amount"><span className="tabular">{money(p.amount, p.currency)}</span></Row>
               <Row label={`Platform fee (${data.fee_breakup.fee_bps / 100}%)`}><span className="tabular">− {money(p.fee, p.currency)}</span></Row>
               <Row label={`GST on fee (${data.fee_breakup.gst_bps / 100}%)`}><span className="tabular">− {money(p.tax, p.currency)}</span></Row>
-              <Row label="Net to merchant"><b className="tabular">{money(p.net_amount, p.currency)}</b></Row>
+              <Row label="Net to merchant"><b className="tabular total">{money(p.net_amount, p.currency)}</b></Row>
               {p.amount_refunded > 0 && <Row label="Refunded"><span className="tabular text-violet-700">− {money(p.amount_refunded, p.currency)}</span></Row>}
             </section>
           )}
@@ -102,7 +103,7 @@ export function PaymentDrawer({ id, onClose }: { id: string | null; onClose: () 
 }
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
-  return <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{children}</h4>;
+  return <h4 className="mb-2 text-base font-semibold">{children}</h4>;
 }
 
 export function JournalCard({ t }: { t: any }) {

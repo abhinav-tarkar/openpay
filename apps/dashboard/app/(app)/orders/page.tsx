@@ -74,7 +74,7 @@ export default function Orders() {
               <Row label="Notes"><Mono>{JSON.stringify(detail.order.notes)}</Mono></Row>
             </div>
             <div>
-              <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Payment attempts</h4>
+              <h4 className="mb-2 text-xs font-semibold text-muted-foreground">Payment attempts</h4>
               {detail.payments.length === 0 ? <p className="text-sm text-muted-foreground">No attempts yet.</p> : detail.payments.map((p: any) => (
                 <button key={p.id} className="flex w-full items-center justify-between gap-3 border-b py-2 text-left text-sm hover:bg-muted/50" onClick={() => setPayment(p.id)}>
                   <span><Mono>{p.id}</Mono> <span className="text-xs text-muted-foreground">{METHOD_LABEL[p.method]}</span></span>
